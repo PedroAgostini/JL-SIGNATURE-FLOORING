@@ -184,8 +184,8 @@
   }
 
   // resolves when at least one channel took the lead, so a hiccup on one side never loses it
-  function deliver(data) {
-    var key = $('#estimate-form input[name="access_key"]').value;
+  function deliver(form, data) {
+    var key = form.querySelector('input[name="access_key"]').value;
     var lead = Object.assign({}, data, tracking(), {
       form_id: FORM_ID,
       page: location.href.split('#')[0],
@@ -216,7 +216,7 @@
     var label = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = 'Sending...';
-    deliver(data)
+    deliver(form, data)
       .then(function () {
         thanks(statusEl, data);
         leadSent();
