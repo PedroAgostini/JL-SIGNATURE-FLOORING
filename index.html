@@ -13,15 +13,18 @@
   <meta property="og:description" content="Hardwood, LVP, laminate and refinishing. Free on-site estimates across the Kansas City metro.">
   <meta property="og:image" content="https://jlsignatureflooring.com/assets/img/projects/jl-signature-wood-look-floor-bright-open-room.webp">
   <meta property="og:url" content="https://jlsignatureflooring.com/">
-  <link rel="icon" type="image/webp" href="assets/logo/icon-gold.webp">
-  <link rel="apple-touch-icon" href="assets/logo/icon-gold.webp">
+  <meta property="og:site_name" content="JL Signature Flooring">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/projects/jl-signature-wood-look-floor-bright-open-room.webp">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261026-1">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261029-1">
   <script>document.documentElement.classList.add('js');</script>
 
   <script type="application/ld+json">
@@ -31,7 +34,6 @@
     "name": "JL Signature Flooring",
     "url": "https://jlsignatureflooring.com/",
     "telephone": "+1-913-820-6569",
-    "email": "joseeduardoreger@gmail.com",
     "image": "https://jlsignatureflooring.com/assets/logo/logo-stacked-gold.webp",
     "logo": "https://jlsignatureflooring.com/assets/logo/logo-stacked-gold.webp",
     "areaServed": ["Kansas City, MO", "Raymore, MO", "Lee's Summit, MO", "Belton, MO", "Overland Park, KS", "Olathe, KS", "Kansas City, KS"],
@@ -183,12 +185,12 @@
               <label><input type="radio" name="contact_pref" value="Call" checked><span><svg class="i"><use href="#i-phone"/></svg>Call me</span></label>
               <label><input type="radio" name="contact_pref" value="Text"><span><svg class="i"><use href="#i-text"/></svg>Text me</span></label>
             </div>
-            <div class="hp" aria-hidden="true"><label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
+            <div class="hp" aria-hidden="true"><label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label><label>Company website <input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
             <div class="hstep__nav">
               <button class="hstep__back" type="button">Back</button>
               <button class="btn btn--gold hform__btn" type="submit">Get my free estimate <svg class="i"><use href="#i-arrow"/></svg></button>
             </div>
-            <p class="hform__note">Free, on site, no obligation.</p>
+            <p class="hform__note">Free, on site, no obligation. <a href="/privacy-policy">Privacy</a></p>
           </fieldset>
           <div class="form__status" id="quick-status" role="status" aria-live="polite"></div>
         </form>
@@ -567,11 +569,11 @@
 
       <div class="estimate__grid">
         <form class="form" id="estimate-form" novalidate>
-          <!-- Web3Forms: replace with the access key created for José's email at web3forms.com -->
-          <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+          <!-- Web3Forms access key (public by design). Leads also go to the lead webhook set in main.js. -->
+          <input type="hidden" name="access_key" value="14245f6c-af6a-434c-a1a6-e93e5ffc1160">
           <input type="hidden" name="subject" value="New estimate request from jlsignatureflooring.com">
           <input type="hidden" name="from_name" value="JL Signature Flooring website">
-          <div class="hp" aria-hidden="true"><label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
+          <div class="hp" aria-hidden="true"><label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label><label>Company website <input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
 
           <ol class="fsteps" aria-label="Form progress">
             <li class="is-current" data-step-dot="1"><span>1</span>Project</li>
@@ -656,7 +658,7 @@
             <button class="btn btn--gold fnext" type="button" data-step-next>Next step <svg class="i"><use href="#i-arrow"/></svg></button>
             <button class="btn btn--gold fnext" type="submit" hidden>Send my estimate request <svg class="i"><use href="#i-arrow"/></svg></button>
           </div>
-          <p class="form__privacy">Free and no obligation. We only use your details to reply about your floors.</p>
+          <p class="form__privacy">Free and no obligation. By sending, you agree we may call, text or email you about your project. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
           <div class="form__status" id="form-status" role="status" aria-live="polite"></div>
         </form>
 
@@ -680,7 +682,7 @@
         <ul class="contact">
           <li><a class="tnum" href="tel:+19138206569"><svg class="i"><use href="#i-phone"/></svg>(913) 820-6569</a></li>
           <li><a href="sms:+19138206569"><svg class="i"><use href="#i-text"/></svg>Text us</a></li>
-          <li><a href="mailto:joseeduardoreger@gmail.com"><svg class="i"><use href="#i-mail"/></svg>Email</a></li>
+          <li><a href="#estimate" data-mail-user="joseeduardoreger" data-mail-domain="gmail.com"><svg class="i"><use href="#i-mail"/></svg>Email</a></li>
           <li><a href="https://www.instagram.com/jl_signatureflooring/" target="_blank" rel="noopener"><svg class="i"><use href="#i-insta"/></svg>@jl_signatureflooring</a></li>
         </ul>
       </div>
@@ -707,7 +709,8 @@
       </div>
     </div>
     <div class="footer__base">
-      <span>&copy; <span id="year">2026</span> JL Signature Flooring. All rights reserved.</span>
+      <span>&copy; <span id="year">2026</span> JL Signature Flooring LLC. All rights reserved.</span>
+      <span class="legal-links"><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-use">Terms of Use</a></span>
       <span>Developed by <a href="https://eusouts.com/" target="_blank" rel="noopener">Eu Sou TS</a></span>
     </div>
   </div>
@@ -720,8 +723,9 @@
 </nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
-<script src="assets/js/main.js?v=20261026-1" defer></script>
-<script src="assets/js/reviews.js?v=20261026-1" defer></script>
-<script type="module" src="assets/js/process3d.js?v=20261026-1"></script>
+<script src="assets/js/antispam.js?v=20261029-1" defer></script>
+<script src="assets/js/main.js?v=20261029-1" defer></script>
+<script src="assets/js/reviews.js?v=20261029-1" defer></script>
+<script type="module" src="assets/js/process3d.js?v=20261029-1"></script>
 </body>
 </html>

@@ -57,6 +57,9 @@ A direção visual, chamada **Parquet Grid**, nasce da própria logo: o losango 
 | **Feito para o celular** | Barra fixa de *Call / Text / Free Estimate*, carrosséis de deslizar e alvos de toque confortáveis. Revisado a 390px e 360px. |
 | **Comparativo de materiais** | Fichas de LVP, laminate e hardwood mostram o ponto forte de cada um, com o pedido de orçamento já preenchido. |
 | **Mapa da área atendida** | Leaflet com OpenStreetMap em tons escuros, com marcadores em losango dourado nas cidades atendidas. |
+| **Leads em dois canais** | Cada pedido vai para o e-mail via Web3Forms e para o webhook de leads (form `form01`), com UTM, gclid e fbclid. Se um canal falhar, o outro garante o lead. |
+| **Antispam** | Dois honeypots, tempo mínimo de preenchimento, checagem de interação humana, filtro de links e palavras de spam e limite de envios por navegador. O e-mail do José fica oculto para robôs que varrem o HTML. |
+| **Páginas extras** | Privacy Policy, Terms of Use, 404 e um cartão de visitas digital em `/redirect` (para QR code). |
 | **Sem framework e sem build** | Um `index.html`, um CSS e dois arquivos de JS. Basta subir os arquivos no servidor. |
 
 <table>
@@ -102,10 +105,19 @@ O sistema completo (cores, tipografia, componentes e movimento) está documentad
 
 ```
 .
-├── index.html                  # a página inteira
+├── index.html                  # a página principal
+├── privacy-policy.html         # /privacy-policy
+├── terms-of-use.html           # /terms-of-use
+├── 404.html                    # página de erro
+├── redirect.html               # /redirect: cartão de visitas digital (QR code)
+├── clean-cache.html            # /clean-cache: limpa o cache do site no navegador do visitante
+├── favicon.ico, apple-touch-icon.png, site.webmanifest
+├── humans.txt, llms.txt
 ├── assets/
 │   ├── css/style.css           # estilos
-│   ├── js/main.js              # formulários, menus, mapa, máscaras, interações
+│   ├── js/main.js              # formulários, envio de leads, menus, mapa, máscaras
+│   ├── js/antispam.js          # regras antispam dos formulários e e-mail oculto
+│   ├── favicon/                # ícones do app (192, 512, maskable)
 │   ├── js/process3d.js         # 3D do processo (Three.js, carregado sob demanda)
 │   ├── img/projects/           # fotos reais de obras do José
 │   ├── img/illustrative/       # 2 imagens ilustrativas geradas por IA (sinalizadas)
@@ -118,7 +130,7 @@ O sistema completo (cores, tipografia, componentes e movimento) está documentad
 │   ├── fotos-manifest.json     # origem, dimensões e uso de cada foto
 │   ├── fotos-prompts.md        # prompts das imagens ilustrativas
 │   └── preview-*.jpg           # imagens deste README
-├── .htaccess                   # cache, compressão, segurança e noindex do ambiente de teste
+├── .htaccess                   # URLs sem .html, HTTPS, 404, cache, antispam, segurança e noindex do teste
 ├── robots.txt
 ├── sitemap.xml
 ├── DESIGN.md                   # sistema visual
@@ -148,22 +160,23 @@ Depois acesse `http://127.0.0.1:5517`.
 
 ## Publicação
 
-**Ambiente de teste** (`jl.escolats.com.br`): suba `index.html`, `assets/`, `.htaccess`, `robots.txt` e `sitemap.xml`. Nesse ambiente o `.htaccess` e o `robots.txt` bloqueiam a indexação nos buscadores.
+Suba tudo, exceto `docs/`, os arquivos `.md` e a pasta `.impeccable/`. O mesmo `.htaccess` serve para os dois endereços:
 
-**Domínio oficial** (`jlsignatureflooring.com`):
+- **Ambiente de teste** (`jl.escolats.com.br`): recebe o cabeçalho `noindex` automaticamente, sem mexer em nada.
+- **Domínio oficial** (`jlsignatureflooring.com`): força HTTPS, redireciona `www` para o domínio sem `www` e ativa o HSTS.
 
-1. No `.htaccess`, remova o bloco *TEST ENVIRONMENT* e ative o bloco de HTTPS.
-2. No `robots.txt`, use a versão de produção que está comentada no próprio arquivo.
-3. No `sitemap.xml`, troque as URLs para `https://jlsignatureflooring.com/`.
+As URLs não têm `.html`: `/privacy-policy`, `/terms-of-use`, `/redirect`. Quem acessar a versão com `.html` é redirecionado (301). Atalhos: `/privacy`, `/terms` e, para o cartão, `/card`, `/links` e `/bio`.
+
+**Cache:** HTML, CSS e JS sempre revalidam. Imagens ficam 30 dias em cache. Ao trocar uma imagem mantendo o nome, mande quem ainda vê a versão antiga abrir `/clean-cache`. Ao trocar CSS ou JS, atualize o `?v=` nos HTML. Na Hostinger, limpe também o cache do CDN pelo hPanel.
 
 ## Antes de ir ao ar
 
-- [ ] Chave do **Web3Forms** no `index.html` (procure `YOUR_WEB3FORMS_ACCESS_KEY`). Ela vale para os dois formulários.
-- [ ] Trocar os **reviews de exemplo** por avaliações reais e verificadas do Google (o aviso "Illustrative examples" sai junto)
+- [x] Chave do **Web3Forms** e **webhook de leads** configurados (`index.html` e `assets/js/main.js`)
+- [ ] Revisar com o José a **Privacy Policy** e os **Terms of Use** (a lei aplicável está como Missouri)
+- [ ] Gerar o **QR code** do cartão apontando para `https://jlsignatureflooring.com/redirect`
 - [ ] Confirmar com o José o **serviço e o material** de cada foto usada nos cards
 - [ ] Substituir as **imagens ilustrativas** de escada e laminate por fotos reais quando houver
 - [ ] Confirmar a **lista de cidades** atendidas (array `CITIES` em `assets/js/main.js`) e o selo de **licença e seguro**
-- [ ] Trocar `.htaccess`, `robots.txt` e `sitemap.xml` para a versão de produção
 
 ## Créditos
 

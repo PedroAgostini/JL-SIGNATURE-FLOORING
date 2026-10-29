@@ -135,7 +135,80 @@
     });
   });
 
-  /* ---------- lead delivery (Web3Forms), shared by the hero form and the full form ---------- */
+  /* ---------- antispam screen (rules live in antispam.js) ---------- */
+  function thanks(statusEl, data) {
+    var first = (data.name || '').trim().split(' ')[0];
+    statusEl.className = 'form__status is-ok';
+    statusEl.innerHTML = 'Thanks' + (first ? ', ' + escapeHtml(first) : '') + '. Your request is in, and José will reach out by ' + escapeHtml((data.contact_pref || 'phone').toLowerCase()) + '. In a hurry? Call ' + PHONE_LINK + '.';
+  }
+  // returns true when the request must not be sent
+  function blockedAsSpam(form, data, statusEl, onFake) {
+    var verdict = window.JLSpam ? window.JLSpam.check(form, data) : (data.botcheck ? 'silent' : 'ok');
+    if (window.JLSpam) window.JLSpam.strip(data); else delete data.botcheck;
+    if (verdict === 'ok') return false;
+    if (verdict === 'limit') {
+      statusEl.className = 'form__status is-err';
+      statusEl.innerHTML = 'We already have your request. To add anything, call or text ' + PHONE_LINK + '.';
+      return true;
+    }
+    thanks(statusEl, data);
+    form.reset();
+    if (onFake) onFake();
+    return true;
+  }
+  function leadSent() { if (window.JLSpam) window.JLSpam.sent(); }
+
+  /* ---------- lead delivery: Web3Forms (email) + lead webhook, shared by both forms ---------- */
+  var FORM_ID = 'form01';
+  var LEAD_WEBHOOK = 'https://ironwarden.eusouts.com/hooks/leads/wcYnBhO3VTc9VvEG6nZasjTvsTfTgmmbamVAe11HTTY';
+  var TRACK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+
+  // keep the ad parameters from the landing URL for the whole visit
+  function tracking() {
+    var saved = {};
+    try { saved = JSON.parse(sessionStorage.getItem('jl-track') || '{}'); } catch (e) {}
+    var q = new URLSearchParams(location.search);
+    TRACK_KEYS.forEach(function (k) { if (q.get(k)) saved[k] = q.get(k); });
+    try { sessionStorage.setItem('jl-track', JSON.stringify(saved)); } catch (e) {}
+    return saved;
+  }
+  tracking();
+
+  function postJSON(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+      keepalive: true
+    });
+  }
+
+  // resolves when at least one channel took the lead, so a hiccup on one side never loses it
+  function deliver(data) {
+    var key = $('#estimate-form input[name="access_key"]').value;
+    var lead = Object.assign({}, data, tracking(), {
+      form_id: FORM_ID,
+      page: location.href.split('#')[0],
+      referrer: document.referrer || '',
+      submitted_at: new Date().toISOString()
+    });
+    delete lead.access_key;
+    delete lead.subject;
+    delete lead.from_name;
+    var email = postJSON('https://api.web3forms.com/submit', Object.assign({}, lead, {
+      access_key: key,
+      subject: 'New estimate request from jlsignatureflooring.com',
+      from_name: 'JL Signature Flooring website'
+    })).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.success) throw new Error(j && j.message); }); });
+    var hook = postJSON(LEAD_WEBHOOK, lead).then(function (r) { if (!r.ok) throw new Error('webhook ' + r.status); });
+    return new Promise(function (resolve, reject) {
+      var failed = 0;
+      [email, hook].forEach(function (p) {
+        p.then(resolve, function (err) { if (window.console) console.warn('Lead channel failed:', err); if (++failed === 2) reject(err); });
+      });
+    });
+  }
+
   function sendLead(form, data, statusEl, onDone) {
     statusEl.className = 'form__status';
     statusEl.textContent = '';
@@ -143,22 +216,10 @@
     var label = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = 'Sending...';
-    var key = $('#estimate-form input[name="access_key"]').value;
-    if (!key || key.indexOf('YOUR_') === 0) console.warn('Web3Forms access key is not set in index.html');
-    data.access_key = key;
-    data.subject = 'New estimate request from jlsignatureflooring.com';
-    data.from_name = 'JL Signature Flooring website';
-    fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(data)
-    })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.success, j: j }; }); })
-      .then(function (res) {
-        if (!res.ok) throw new Error(res.j && res.j.message);
-        var first = (data.name || '').trim().split(' ')[0];
-        statusEl.className = 'form__status is-ok';
-        statusEl.innerHTML = 'Thanks' + (first ? ', ' + escapeHtml(first) : '') + '. Your request is in, and José will reach out by ' + escapeHtml((data.contact_pref || 'phone').toLowerCase()) + '. In a hurry? Call ' + PHONE_LINK + '.';
+    deliver(data)
+      .then(function () {
+        thanks(statusEl, data);
+        leadSent();
         form.reset();
         if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { service: data.service });
         if (typeof window.fbq === 'function') window.fbq('track', 'Lead');
@@ -236,15 +297,12 @@
       if (!stepValid(2)) { showStep(2); stepValid(2); return; }
       if (!stepValid(3)) return;
       var data = Object.fromEntries(new FormData(quick).entries());
-      if (data.botcheck) return;
-      delete data.botcheck;
+      var quickDone = function () { quick.classList.add('is-sent'); showStep(1); };
+      if (blockedAsSpam(quick, data, $('#quick-status'), quickDone)) return;
       data.service = data.service || 'Not sure yet';
       data.source = 'Hero form (3 steps)';
       prefill(data.service, data.zip);
-      sendLead(quick, data, $('#quick-status'), function () {
-        quick.classList.add('is-sent');
-        showStep(1);
-      });
+      sendLead(quick, data, $('#quick-status'), quickDone);
     });
   }
 
@@ -427,36 +485,9 @@
       }
 
       var data = Object.fromEntries(new FormData(form).entries());
-      if (data.botcheck) return;
-      delete data.botcheck;
-      if (!data.access_key || data.access_key.indexOf('YOUR_') === 0) console.warn('Web3Forms access key is not set in index.html');
-
-      var btn = form.querySelector('button[type="submit"]');
-      var label = btn.innerHTML;
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
-
-      fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(data)
-      })
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.success, j: j }; }); })
-        .then(function (res) {
-          if (!res.ok) throw new Error(res.j && res.j.message);
-          var first = (data.name || '').trim().split(' ')[0];
-          statusEl.className = 'form__status is-ok';
-          statusEl.innerHTML = 'Thanks' + (first ? ', ' + escapeHtml(first) : '') + '. Your request is in, and José will reach out by ' + escapeHtml((data.contact_pref || 'phone').toLowerCase()) + '. In a hurry? Call ' + PHONE_LINK + '.';
-          form.reset();
-          showStep(0);
-          if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { service: data.service });
-          if (typeof window.fbq === 'function') window.fbq('track', 'Lead');
-        })
-        .catch(function () {
-          statusEl.className = 'form__status is-err';
-          statusEl.innerHTML = 'We could not send your request. Please try again, or call or text ' + PHONE_LINK + '.';
-        })
-        .then(function () { btn.disabled = false; btn.innerHTML = label; });
+      if (blockedAsSpam(form, data, statusEl, function () { showStep(0); })) return;
+      data.source = 'Estimate form (3 steps)';
+      sendLead(form, data, statusEl, function () { showStep(0); });
     });
   }
 

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Refreshing | JL Signature Flooring</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f0c09">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #0f0c09; color: #f4ede1; font: 1rem/1.6 "Segoe UI", system-ui, sans-serif; text-align: center; padding: 24px; }
+    img { width: 88px; height: auto; margin: 0 auto 28px; display: block; }
+    h1 { font: 400 1.6rem/1.2 Georgia, serif; margin: 0 0 10px; }
+    p { margin: 0; color: #c4b394; }
+    .bar { width: 220px; height: 3px; margin: 26px auto 0; background: #221a12; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: #c9963a; transition: width 0.3s; }
+    a { color: #d9b866; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/assets/logo/icon-gold.webp" alt="" width="1734" height="1230">
+    <h1>Loading the latest version</h1>
+    <p id="msg">Clearing old files saved in your browser.</p>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <noscript><p style="margin-top:18px"><a href="/">Go to the home page</a></p></noscript>
+  </main>
+  <script>
+  (function () {
+    var bar = document.getElementById('bar');
+    var msg = document.getElementById('msg');
+    function abs(u) { try { var x = new URL(u, location.origin + '/'); return x.origin === location.origin ? x.href.split('#')[0] : null; } catch (e) { return null; } }
+    function grab(text, re) { var out = [], m; while ((m = re.exec(text))) out.push(m[1]); return out; }
+    function reload(u) { return fetch(u, { cache: 'reload', credentials: 'same-origin' }).then(function (r) { return r.text().catch(function () { return ''; }); }).catch(function () { return ''; }); }
+    function done() { msg.textContent = 'Done. Taking you to the home page.'; bar.style.width = '100%'; setTimeout(function () { location.replace('/'); }, 600); }
+
+    var jobs = [];
+    if ('caches' in window) jobs.push(caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); }).catch(function () {}));
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }).catch(function () {}));
+
+    Promise.all(jobs)
+      .then(function () { return Promise.all(['/', '/privacy-policy', '/terms-of-use'].map(reload)); })
+      .then(function (pages) {
+        var urls = {};
+        pages.forEach(function (html) {
+          grab(html, /(?:src|href|content)="([^"#]+?\.(?:css|js|webp|png|jpe?g|svg|ico|webmanifest)(?:\?[^"]*)?)"/gi).forEach(function (u) { var a = abs(u); if (a) urls[a] = 1; });
+        });
+        ['/favicon.ico', '/apple-touch-icon.png', '/site.webmanifest', '/assets/css/style.css'].forEach(function (u) { urls[abs(u)] = 1; });
+        return Object.keys(urls);
+      })
+      .then(function (list) {
+        var css = list.filter(function (u) { return /\.css(\?|$)/.test(u); });
+        return Promise.all(css.map(reload)).then(function (sheets) {
+          sheets.forEach(function (t, i) {
+            grab(t, /url\(["']?([^"')]+)["']?\)/gi).forEach(function (u) { if (u.indexOf('data:') === 0) return; try { var a = new URL(u, css[i]).href; if (a.indexOf(location.origin) === 0) list.push(a); } catch (e) {} });
+          });
+          return list;
+        });
+      })
+      .then(function (list) {
+        var n = 0;
+        return Promise.all(list.map(function (u) { return reload(u).then(function () { n++; bar.style.width = Math.round(n / list.length * 100) + '%'; }); }));
+      })
+      .then(done, done);
+  })();
+  </script>
+</body>
+</html>

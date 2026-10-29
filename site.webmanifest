@@ -1,0 +1,20 @@
+{
+  "name": "JL Signature Flooring",
+  "short_name": "JL Flooring",
+  "description": "Hardwood, LVP, laminate and floor refinishing across the Kansas City metro. Free on-site estimates.",
+  "lang": "en-US",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f0c09",
+  "theme_color": "#0f0c09",
+  "icons": [
+    { "src": "/assets/favicon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/favicon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/favicon/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Free estimate", "url": "/#estimate" },
+    { "name": "Contact card", "url": "/redirect" }
+  ]
+}

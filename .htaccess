@@ -1,79 +1,143 @@
-# JL Signature Flooring - Apache config
-# Test environment: http://jl.escolats.com.br/
-# When going live on jlsignatureflooring.com: remove the "TEST ENVIRONMENT" block
-# and uncomment the HTTPS block.
+# JL Signature Flooring - Apache / LiteSpeed config
+# Live: https://jlsignatureflooring.com   Test: https://jl.escolats.com.br
+# One file for both hosts: the test host gets noindex, the live host gets HTTPS + canonical redirects.
 
-Options -Indexes
+Options -Indexes -MultiViews
 DirectoryIndex index.html
 AddDefaultCharset UTF-8
+ServerSignature Off
 
-# ---------- TEST ENVIRONMENT: keep search engines out ----------
-<IfModule mod_headers.c>
-  Header set X-Robots-Tag "noindex, nofollow"
-</IfModule>
+# ---------- Which host is this? ----------
+SetEnvIfNoCase Host ^jl\.escolats\.com\.br$ JL_TEST
+SetEnvIfNoCase Host ^(www\.)?jlsignatureflooring\.com$ JL_LIVE
 
-# ---------- HTTPS + canonical host (enable on the live domain) ----------
-# <IfModule mod_rewrite.c>
-#   RewriteEngine On
-#   RewriteCond %{HTTPS} off
-#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-#   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-#   RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
-# </IfModule>
+# ---------- Error pages ----------
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
 
-# ---------- Hide project files that should never be public ----------
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # dotfiles and dot-folders (.impeccable, .git...), except .well-known
-  RewriteRule "(^|/)\.(?!well-known/)" - [F,L]
-  # notes, briefs, image provenance sidecars, source logos
-  RewriteRule "\.(md|webp\.json|png\.json|jpg\.json)$" - [F,L,NC]
-  RewriteRule "^Logos(-new)?/" - [F,L,NC]
+  RewriteBase /
+
+  # ---------- Canonical host: www -> apex, http -> https (live domain only) ----------
+  RewriteCond %{HTTP_HOST} ^www\.jlsignatureflooring\.com$ [NC]
+  RewriteRule ^ https://jlsignatureflooring.com%{REQUEST_URI} [R=301,L,NE]
+  RewriteCond %{HTTP_HOST} ^jlsignatureflooring\.com$ [NC]
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://jlsignatureflooring.com%{REQUEST_URI} [R=301,L,NE]
+
+  # ---------- Antispam / bot noise ----------
+  # The site has no server-side forms (leads go to Web3Forms and the lead webhook),
+  # so nothing should ever POST here.
+  RewriteCond %{REQUEST_METHOD} ^(POST|PUT|DELETE|PATCH|TRACE|TRACK)$ [NC]
+  RewriteRule ^ - [R=405,L]
+  # WordPress / PHP probes and leaked-config hunters
+  RewriteRule ^(wp-admin|wp-login\.php|wp-content|wp-includes|xmlrpc\.php|wordpress|phpmyadmin|cgi-bin|vendor|\.env|\.git|config\.php|admin\.php) - [R=404,L,NC]
+  # Empty user agents and known spam scrapers
+  RewriteCond %{HTTP_USER_AGENT} ^-?$ [OR]
+  RewriteCond %{HTTP_USER_AGENT} (MJ12bot|DotBot|BLEXBot|SemrushBot-BA|PetalBot|MegaIndex|serpstatbot|DataForSeoBot|Bytespider|masscan|zgrab|sqlmap|nikto|libwww-perl) [NC]
+  RewriteRule ^ - [F,L]
+  # Referrer spam
+  RewriteCond %{HTTP_REFERER} (semalt|buttons-for-website|best-seo-offer|darodar|ilovevitaly|priceg|hulfingtonpost|kambasoft|savetubevideo) [NC]
+  RewriteRule ^ - [F,L]
+
+  # ---------- Keep project files private (they live in the repo, not on the site) ----------
+  RewriteRule "(^|/)\.(?!well-known/)" - [R=404,L]
+  RewriteRule "\.(md|webp\.json|png\.json|jpg\.json|mjs|map|log|bak|sql|zip)$" - [R=404,L,NC]
+  RewriteRule "^(docs|Logos|Logos-new|node_modules)(/|$)" - [R=404,L,NC]
+
+  # ---------- Clean URLs: no .html anywhere ----------
+  # /index.html and /index -> /
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?index(\.html)?[\s?] [NC]
+  RewriteRule ^(.*/)?index(\.html)?$ /%1 [R=301,L,NE]
+  # /page.html -> /page
+  RewriteCond %{THE_REQUEST} \s/+([^?\s]+?)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L,NE]
+  # /page/ -> /page (when it is not a real folder)
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+  # Friendly aliases
+  RewriteRule ^(privacy|privacy-statement)$ /privacy-policy [R=301,L,NC]
+  RewriteRule ^(terms|terms-of-service|tos)$ /terms-of-use [R=301,L,NC]
+  RewriteRule ^(card|links|contact-card|vcard|bio)$ /redirect [R=301,L,NC]
+  # The 404 page answers with a real 404 when opened directly
+  RewriteRule ^404$ - [R=404,L]
+  # /page -> serve page.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^([^.]+)$ /$1.html [L]
 </IfModule>
 
 # ---------- MIME types ----------
 <IfModule mod_mime.c>
   AddType image/webp .webp
   AddType image/svg+xml .svg
+  AddType image/x-icon .ico
+  AddType application/manifest+json .webmanifest
+  AddType text/vcard .vcf
   AddType application/xml .xml
   AddType text/plain .txt
+  AddCharset UTF-8 .txt .xml .webmanifest .vcf .css .js
 </IfModule>
 
 # ---------- Compression ----------
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript text/javascript application/json image/svg+xml
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/vcard application/xml application/javascript text/javascript application/json application/manifest+json image/svg+xml image/x-icon
 </IfModule>
 
 # ---------- Caching ----------
-# HTML, CSS and JS must revalidate so deployments cannot mix asset versions.
-# The version query in index.html also bypasses previously cached assets.
+# HTML, CSS and JS always revalidate, so a new upload shows up right away.
+# Images are cached for 30 days but not "immutable": replacing a file with the same
+# name reaches visitors within a month, or at once through /clean-cache.
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresDefault "access plus 1 hour"
   ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType text/css "access plus 0 seconds"
   ExpiresByType application/javascript "access plus 0 seconds"
-  ExpiresByType application/x-javascript "access plus 0 seconds"
   ExpiresByType text/javascript "access plus 0 seconds"
-  ExpiresByType image/webp "access plus 1 year"
-  ExpiresByType image/png "access plus 1 year"
-  ExpiresByType image/jpeg "access plus 1 year"
-  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType image/x-icon "access plus 30 days"
+  ExpiresByType application/manifest+json "access plus 1 day"
   ExpiresByType application/xml "access plus 1 day"
   ExpiresByType text/plain "access plus 1 day"
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "\.(webp|png|jpe?g|svg)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
+  <FilesMatch "\.(webp|png|jpe?g|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
   <FilesMatch "\.(html|css|js)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  <FilesMatch "\.(webmanifest|xml|txt|vcf)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+
+  # ---------- Clean cache: /clean-cache wipes this site's files from the visitor's browser ----------
+  <Files "clean-cache.html">
+    Header set Clear-Site-Data "\"cache\""
+    Header set Cache-Control "no-store"
+    Header set X-Robots-Tag "noindex, nofollow"
+  </Files>
+  <Files "redirect.html">
+    Header set X-Robots-Tag "noindex, follow"
+  </Files>
+
+  # ---------- Test host: keep search engines out ----------
+  Header always set X-Robots-Tag "noindex, nofollow" env=JL_TEST
 
   # ---------- Security headers ----------
+  Header always set Strict-Transport-Security "max-age=31536000" env=JL_LIVE
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
 </IfModule>

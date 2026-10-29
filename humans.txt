@@ -1,0 +1,20 @@
+/* TEAM */
+  Client: JL Signature Flooring LLC
+  Owner: José
+  Location: Kansas City metro, Missouri and Kansas, USA
+  Instagram: @jl_signatureflooring
+
+  Design and development: Eu Sou TS
+  Site: https://eusouts.com
+  Location: Brazil
+
+/* THANKS */
+  Every homeowner who left José a review on Google.
+
+/* SITE */
+  Last update: 2026/10/29
+  Language: English (en-US)
+  Doctype: HTML5
+  Standards: HTML5, CSS3, ES2017, WCAG 2.2 AA
+  Components: Three.js, Leaflet, OpenStreetMap, Web3Forms
+  Fonts: Gloock, Albert Sans (Google Fonts)
