@@ -46,7 +46,7 @@ Undecided / pending (do not publish): street address and ZIP, license and liabil
 
 ## Evidence on Hand
 
-- Phone: (913) 820-6569. Email: joseeduardoreger@gmail.com. Instagram: @jl_signatureflooring.
+- Phone: (913) 820-6569. Email: contact@jlsignatureflooring.com. Instagram: @jl_signatureflooring.
 - About 16 Google reviews exist, but their text is not in hand: review cards ship as visible placeholders. Never invent reviews, names or star counts.
 - Real job photos exist but were not delivered: the site uses verified stock photos marked provisional, with a replacement list.
 - Past paid-media results are internal and are not public claims.
