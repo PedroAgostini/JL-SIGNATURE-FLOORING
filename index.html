@@ -22,11 +22,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/img/holiday/thanksgiving-mobile.webp" media="(max-width: 1023px)">
-  <link rel="preload" as="image" href="assets/img/holiday/thanksgiving-desktop.webp" media="(min-width: 1024px)">
+  <link rel="preload" as="image" href="assets/img/projects/jl-signature-wood-look-floor-bright-open-room.webp">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="assets/css/style.css?v=20261029-1">
-  <link rel="stylesheet" href="assets/css/holiday.css?v=20261123">
   <script>document.documentElement.classList.add('js');</script>
 
   <script type="application/ld+json">
@@ -112,19 +110,22 @@
 <main id="main">
 
   <!-- HERO -->
-  <section class="hero hero--holiday" id="home" aria-labelledby="hero-title">
-    <picture class="holiday-bg">
-      <source media="(min-width: 1024px)" srcset="assets/img/holiday/thanksgiving-desktop.webp" width="1920" height="896">
-      <img src="assets/img/holiday/thanksgiving-mobile.webp" alt="" width="1080" height="2850" fetchpriority="high">
-    </picture>
-    <div class="holiday-copy">
-      <h1 id="hero-title" class="holiday-title"><span class="tl">Find the Floor That</span> <span class="tl">Fits Your Family</span></h1>
-      <p class="holiday-sub">We're a grateful local crew across the Kansas City metro; expect clean job sites and new floors before the new year.</p>
-      <a class="btn btn--gold" href="#quick">Estimate My New Floors <svg class="i"><use href="#i-arrow"/></svg></a>
+  <section class="hero" id="home" aria-labelledby="hero-title">
+    <div class="hero__bg" aria-hidden="true" data-depth="0.12">
+      <img src="assets/img/projects/jl-signature-wood-look-floor-bright-open-room.webp" alt="Wood-look plank floor in a bright empty room with wood-trimmed windows" width="1600" height="900" fetchpriority="high">
     </div>
-  </section>
 
-  <section class="quick-band" aria-label="Get your free estimate">
+    <div class="hero__grid">
+      <div class="hero__copy">
+        <h1 id="hero-title">High-Quality <span class="gold">Hardwood, Vinyl Plank,</span> and Floor Restoration Services</h1>
+        <p class="hero__sub">Bringing over 7 years of dedicated craftsmanship to every plank, from luxury vinyl to complete hardwood restorations.</p>
+        <div class="hero__talk">
+          <span>Rather talk? Call or text, 7 days a week.</span>
+          <a class="tnum" href="tel:+19138206569"><svg class="i"><use href="#i-phone"/></svg>(913) 820-6569</a>
+          <a href="sms:+19138206569"><svg class="i"><use href="#i-text"/></svg>Text us</a>
+        </div>
+      </div>
+
       <div class="hero__form-wrap">
         <span class="hero__diamond" aria-hidden="true"></span>
         <form class="hform" id="quick" novalidate aria-labelledby="hform-title">
@@ -196,6 +197,7 @@
           <div class="form__status" id="quick-status" role="status" aria-live="polite"></div>
         </form>
       </div>
+    </div>
   </section>
 
   <div class="threshold" aria-hidden="true"></div>
